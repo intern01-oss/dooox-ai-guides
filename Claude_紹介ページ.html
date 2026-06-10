@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude（クロード）って何？ はじめての人のためのやさしいガイド</title>
+<style>
+  :root{
+    --blue:#343aeb;--blue-light:#5a60ff;--blue-dark:#2127a8;--blue-deep:#1a1f6e;
+    --bg:#ffffff;--bg2:#f5f6fe;--line:#e3e5f7;
+    --ink:#1b1f3b;--sub:#5c6189;--soft:#eef0ff;--accent:#ff7a59;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+  strong{color:var(--blue-dark);}
+
+  /* ===== ヒーロー（コンパクト） ===== */
+  header.hero{position:relative;background:linear-gradient(135deg,#1a1f6e 0%,#2127a8 50%,#343aeb 100%);overflow:hidden;padding:34px 0 36px;}
+  header.hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(255,255,255,.07);top:-230px;right:-120px;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;position:relative;z-index:1;}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:11px;color:#fff;}
+  .hero h1{font-size:38px;line-height:1.2;margin-bottom:10px;font-weight:900;letter-spacing:-.01em;color:#fff;}
+  .hero h1 .hl{color:#ffe14d;}
+  .hero .sub{font-size:15px;color:rgba(255,255,255,.92);margin-bottom:16px;font-weight:500;}
+  .cta{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--blue-dark);font-size:15px;font-weight:800;padding:11px 26px;border-radius:999px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform .2s;}
+  .cta:hover{transform:translateY(-2px);}
+
+  /* ===== チャット動画 ===== */
+  .demo{background:#fff;border-radius:16px;padding:13px;box-shadow:0 20px 44px rgba(13,16,60,.32);}
+  .demo .bar{display:flex;align-items:center;gap:6px;padding:0 3px 9px;border-bottom:1px solid var(--line);margin-bottom:10px;}
+  .demo .dot{width:9px;height:9px;border-radius:50%;}
+  .demo .dot.r{background:#ff5f57;}.demo .dot.y{background:#febc2e;}.demo .dot.g{background:#28c840;}
+  .demo .ctitle{margin-left:5px;font-size:11px;color:var(--sub);font-weight:700;flex:1;}
+  .demo .live{font-size:10px;font-weight:800;color:#fff;background:var(--accent);padding:2px 8px;border-radius:999px;letter-spacing:.05em;}
+  .stage{min-height:196px;display:flex;flex-direction:column;justify-content:flex-end;}
+  .bubble{padding:9px 13px;border-radius:12px;margin-bottom:7px;font-size:13px;max-width:89%;line-height:1.5;opacity:0;}
+  .bubble.me{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px;}
+  .bubble.ai{background:var(--bg2);color:var(--ink);border-bottom-left-radius:4px;}
+  .bubble .who{display:block;font-size:10px;font-weight:800;margin-bottom:2px;opacity:.85;}
+  .bubble.ai .who{color:var(--blue-dark);opacity:1;}
+  .b1{animation:b1 13s infinite;}.b2{animation:b2 13s infinite;}.b3{animation:b3 13s infinite;}.b4{animation:b4 13s infinite;}
+  @keyframes b1{0%,3%{opacity:0;transform:translateY(7px);}7%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b2{0%,20%{opacity:0;transform:translateY(7px);}25%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b3{0%,46%{opacity:0;transform:translateY(7px);}51%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b4{0%,66%{opacity:0;transform:translateY(7px);}71%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @media(prefers-reduced-motion:reduce){.bubble{opacity:1!important;animation:none!important;}}
+
+  /* ===== 数字バンド ===== */
+  .stats{background:var(--bg2);border-bottom:1px solid var(--line);display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:13px 24px;}
+  .stat{flex:1 1 190px;max-width:300px;text-align:center;}
+  .stat .big{font-size:25px;font-weight:900;color:var(--blue);line-height:1.1;}
+  .stat .lbl{font-size:13px;color:var(--sub);font-weight:600;}
+
+  /* ===== セクション（圧縮） ===== */
+  section{padding:26px 0;}
+  .head{margin-bottom:14px;}
+  .eyebrow{display:inline-block;color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.07em;}
+  section h2{font-size:23px;font-weight:900;line-height:1.2;color:var(--blue-dark);}
+  section h2 .note{font-size:14px;color:var(--sub);font-weight:600;margin-left:8px;}
+
+  /* できること */
+  .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+  .feature{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s;}
+  .feature:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 20px rgba(52,58,235,.12);}
+  .feature .ico{font-size:28px;display:block;margin-bottom:5px;}
+  .feature h4{font-size:14px;margin-bottom:2px;font-weight:800;color:var(--blue-dark);}
+  .feature p{font-size:11px;color:var(--sub);line-height:1.4;}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+
+  /* ステップ */
+  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;gap:13px;align-items:flex-start;}
+  .step .num{height:34px;width:34px;flex:0 0 34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .step h4{font-size:15px;margin-bottom:2px;font-weight:800;color:var(--blue-dark);}
+  .step p{font-size:12px;color:var(--sub);line-height:1.45;}
+
+  /* 強み */
+  .diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .diff{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;transition:transform .2s,border-color .2s,box-shadow .2s;}
+  .diff:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 10px 20px rgba(52,58,235,.1);}
+  .diff .mark{font-size:28px;flex:0 0 auto;line-height:1;}
+  .diff h4{font-size:15px;margin-bottom:2px;font-weight:800;color:var(--blue-dark);}
+  .diff p{font-size:12px;color:var(--sub);line-height:1.45;}
+
+  /* 比較表 */
+  .table-scroll{overflow-x:auto;border-radius:12px;box-shadow:0 6px 18px rgba(27,31,59,.07);}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;min-width:640px;}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;color:var(--sub);}
+  thead th{background:var(--blue-deep);color:#fff;font-weight:800;font-size:13px;}
+  thead th.claude{background:var(--blue);font-size:15px;}
+  tbody tr:last-child td{border-bottom:none;}
+  .col-claude{background:var(--soft);color:var(--ink);font-weight:700;}
+  td strong{color:var(--ink);}
+
+  /* 料金 */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 16px;text-align:center;}
+  .plan.highlight{border:2px solid var(--blue);position:relative;box-shadow:0 12px 26px rgba(52,58,235,.18);}
+  .plan.highlight::before{content:"いちばん人気";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 13px;border-radius:999px;white-space:nowrap;}
+  .plan .name{font-size:15px;font-weight:800;margin-bottom:2px;color:var(--blue-dark);}
+  .plan .price{font-size:26px;font-weight:900;color:var(--blue);line-height:1.1;}
+  .plan .price span{font-size:12px;color:var(--sub);font-weight:500;}
+  .plan ul{list-style:none;text-align:left;margin-top:9px;font-size:12px;color:var(--sub);}
+  .plan ul li{padding:3px 0 3px 20px;position:relative;}
+  .plan ul li::before{content:"✓";position:absolute;left:0;color:var(--blue);font-weight:900;}
+
+  /* 注意点 */
+  .notes3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .note-card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:13px 15px;color:var(--sub);font-size:12px;line-height:1.5;}
+  .note-card strong{color:var(--ink);font-size:14px;display:block;margin-bottom:2px;}
+
+  /* FAQ */
+  .faq2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1px 18px;}
+  details summary{cursor:pointer;font-weight:800;font-size:14px;padding:11px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:9px;color:var(--blue-dark);}
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:"＋";color:var(--blue);font-size:18px;font-weight:400;}
+  details[open] summary::after{content:"－";}
+  details p{font-size:12px;color:var(--sub);padding:0 0 12px;line-height:1.5;}
+
+  /* 締め */
+  .final{background:linear-gradient(135deg,#2127a8,#343aeb);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 32px;margin:14px 0;flex-wrap:wrap;}
+  .final h2{color:#fff;font-size:21px;margin-bottom:2px;}
+  .final p{font-size:14px;color:rgba(255,255,255,.92);}
+
+  footer{background:var(--bg2);color:var(--sub);text-align:center;padding:18px 22px;font-size:12px;border-top:1px solid var(--line);}
+  .fine{font-size:11px;color:var(--sub);margin-top:7px;}
+
+  @media(max-width:900px){
+    .hero-grid,.two{grid-template-columns:1fr;gap:20px;}
+    .grid6{grid-template-columns:repeat(3,1fr);}
+    .steps3,.notes3{grid-template-columns:1fr;}
+    .diffgrid,.faq2,.plans{grid-template-columns:1fr;}
+    .hero h1{font-size:29px;}
+    section h2{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ヒーロー＋動画 ===== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">🔰 はじめての人のための、やさしい入門ガイド</span>
+        <h1>「<span class="hl">じっくり考える</span>」<br>のが得意なAI。</h1>
+        <p class="sub">Claude（クロード）は、長い文章や資料をていねいに読み解くのが得意なAIチャット。安全性を重視するAnthropic社が作った"頼れる相談役"を、専門用語ぬきで紹介します。</p>
+        <a class="cta" href="#start">▶ さっそく始め方を見る</a>
+      </div>
+      <div class="demo">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ctitle">Claude</span><span class="live">● LIVE DEMO</span></div>
+        <div class="stage">
+          <div class="bubble me b1"><span class="who">あなた</span>この30ページの契約書、注意すべき点を3つにまとめて。</div>
+          <div class="bubble ai b2"><span class="who">✳️ Claude</span>拝読しました。特に注意したいのは ①解約時の違約金条項（第8条）②納期遅延の責任範囲 ③自動更新の有無 です。順に説明しますね。</div>
+          <div class="bubble me b3"><span class="who">あなた</span>①の違約金、相手に有利すぎない？</div>
+          <div class="bubble ai b4"><span class="who">✳️ Claude</span>はい、第8条は一方的に見えます。「双方協議のうえ決定する」と改めるのが妥当です。理由もご説明します。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 数字バンド ===== -->
+<div class="stats">
+  <div class="stat"><div class="big">長文に強い</div><div class="lbl">本100ページ分を一度に読める</div></div>
+  <div class="stat"><div class="big">¥0〜</div><div class="lbl">無料でいますぐ始められる</div></div>
+  <div class="stat"><div class="big">ていねい＆安全</div><div class="lbl">正確さと誠実な回答を重視</div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== とは＋できること ===== -->
+  <section>
+    <div class="two">
+      <div>
+        <div class="head"><span class="eyebrow">WHAT IS IT</span><h2>Claudeって何？</h2></div>
+        <p style="font-size:14px;color:var(--sub);line-height:1.7;">
+          ひとことで言うと <strong>「長い文章をていねいに読み解いて、正確に答えてくれるAIチャット」</strong>。AIの安全性を重視する Anthropic（アンソロピック）社が作ったサービスです。<br><br>
+          特に <strong>長文の読解・要約・文章作成・コーディング</strong> が得意。あいまいな指示には勝手に進めず<strong>「ここはどうしますか？」と確認</strong>してくれる、誠実で落ち着いた応答が持ち味です。
+        </p>
+      </div>
+      <div>
+        <div class="head"><span class="eyebrow">WHAT YOU CAN DO</span><h2>できること</h2></div>
+        <div class="grid6">
+          <div class="feature"><span class="ico">📚</span><h4>長文読解</h4><p>資料を分析</p></div>
+          <div class="feature"><span class="ico">✍️</span><h4>文章作成</h4><p>自然で丁寧</p></div>
+          <div class="feature"><span class="ico">📄</span><h4>要約</h4><p>長文を整理</p></div>
+          <div class="feature"><span class="ico">💻</span><h4>コーディング</h4><p>高品質コード</p></div>
+          <div class="feature"><span class="ico">🌐</span><h4>翻訳</h4><p>ニュアンス◎</p></div>
+          <div class="feature"><span class="ico">🖼️</span><h4>画像理解</h4><p>図表も読む</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 始め方 ===== -->
+  <section id="start">
+    <div class="head"><span class="eyebrow">HOW TO START</span><h2>3ステップで始められる<span class="note">登録は数分、無料です</span></h2></div>
+    <div class="steps3">
+      <div class="step"><div class="num">1</div><div><h4>サイトかアプリを開く</h4><p>「Claude」で検索 → claude.ai かアプリへ。メールかGoogleで登録。</p></div></div>
+      <div class="step"><div class="num">2</div><div><h4>入力欄に話しかける</h4><p>「この資料を要約して」など、普段の言葉でお願いするだけ。</p></div></div>
+      <div class="step"><div class="num">3</div><div><h4>資料を渡して相談する</h4><p>PDFを添付し「ここを詳しく」と続けて深掘りできます。</p></div></div>
+    </div>
+  </section>
+
+  <!-- ===== 比較＋強み ===== -->
+  <section>
+    <div class="head"><span class="eyebrow">COMPARISON & STRENGTH</span><h2>他のAIとの違い・Claudeの強み</h2></div>
+    <div class="two">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>　</th><th class="claude">Claude ✳️</th><th>ChatGPT</th><th>Gemini</th><th>Grok</th></tr></thead>
+          <tbody>
+            <tr><td><strong>会社</strong></td><td class="col-claude">Anthropic</td><td>OpenAI</td><td>Google</td><td>xAI</td></tr>
+            <tr><td><strong>特徴</strong></td><td class="col-claude">長文・分析・<br>丁寧で誠実</td><td>万能・<br>いちばん有名</td><td>Google<br>連携◎</td><td>Xの<br>最新情報</td></tr>
+            <tr><td><strong>向く人</strong></td><td class="col-claude">資料・文章を<br>丁寧に扱う人</td><td>まず試す<br>ならコレ</td><td>Google<br>愛用者</td><td>話題を<br>追う人</td></tr>
+            <tr><td><strong>無料</strong></td><td class="col-claude">○</td><td>○</td><td>○</td><td>○</td></tr>
+            <tr><td><strong>長文の扱い</strong></td><td class="col-claude">◎ 特に得意</td><td>○</td><td>○</td><td>○</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">※ 各AIは頻繁に進化。だいたいの傾向です（2026年6月時点）。</p>
+      </div>
+      <div class="diffgrid">
+        <div class="diff"><span class="mark">📚</span><div><h4>長い資料に圧倒的に強い</h4><p>本100ページ分を一度に読み、要点や矛盾を整理。</p></div></div>
+        <div class="diff"><span class="mark">🤝</span><div><h4>誠実で「確認してくれる」</h4><p>あいまいな指示は質問。間違いを認める正直さ。</p></div></div>
+        <div class="diff"><span class="mark">✍️</span><div><h4>文章が自然で読みやすい</h4><p>ビジネス文書・レポート作成で高評価。推敲も得意。</p></div></div>
+        <div class="diff"><span class="mark">💻</span><div><h4>コーディングに定評</h4><p>バグが少なく読みやすいコード。開発者の支持が厚い。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 料金＋注意点 ===== -->
+  <section>
+    <div class="two">
+      <div>
+        <div class="head"><span class="eyebrow">PRICING</span><h2>料金プラン</h2></div>
+        <div class="plans">
+          <div class="plan"><div class="name">Free</div><div class="price">¥0<span>/月</span></div><ul><li>基本会話OK</li><li>試すのに十分</li></ul></div>
+          <div class="plan highlight"><div class="name">Pro</div><div class="price">約¥3,000<span>/月</span></div><ul><li>最新モデル</li><li>利用上限UP</li><li>ファイル添付◎</li></ul></div>
+          <div class="plan"><div class="name">Max/Team</div><div class="price">¥¥¥<span>/月</span></div><ul><li>ヘビー・法人向け</li><li>上限大幅UP</li></ul></div>
+        </div>
+        <p class="fine">※ 料金は改定あり。最新は公式サイトで確認を。</p>
+      </div>
+      <div>
+        <div class="head"><span class="eyebrow">CAUTION</span><h2>使うときの注意点</h2></div>
+        <div class="notes3">
+          <div class="note-card"><strong>① 間違いもある</strong>事実を間違えること（ハルシネーション）も。大事な情報は自分でも確認を。</div>
+          <div class="note-card"><strong>② 機密は入力しない</strong>パスワードや顧客情報、社外秘の資料は避けるのが安全。</div>
+          <div class="note-card"><strong>③ 最終判断は人間</strong>あくまで下書き・相談相手。自分の言葉で仕上げる意識を。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section>
+    <div class="head"><span class="eyebrow">FAQ</span><h2>よくある質問</h2></div>
+    <div class="faq2">
+      <details><summary>無料でも使えますか？</summary><p>はい。無料プランでも基本的な会話やお願いはできます。まず無料で試して、必要なら有料を検討するのがおすすめです。</p></details>
+      <details><summary>スマホでも使えますか？</summary><p>使えます。iPhone・Android向け公式アプリがあり、PCのブラウザからも利用可能です。</p></details>
+      <details><summary>ChatGPTと何が違うの？</summary><p>Claudeは特に長い文章の読解・分析と、丁寧で誠実な回答が得意です。あいまいな指示には確認してくれる落ち着いた応答が持ち味です。</p></details>
+      <details><summary>どんな仕事に向いてる？</summary><p>契約書や資料のチェック、レポート作成、長文の要約、コーディングなど「じっくり読む・書く」作業と好相性です。</p></details>
+    </div>
+  </section>
+
+  <!-- ===== 締め ===== -->
+  <div class="final">
+    <div>
+      <h2>まずは「資料を渡して」みよう。</h2>
+      <p>登録は数分、料金は¥0から。長い文章こそ、Claudeの得意分野です。</p>
+    </div>
+    <a class="cta" href="https://claude.ai" target="_blank" rel="noopener">Claudeを使ってみる →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>🔰 はじめての人のための Claude 紹介ページ</p>
+  <p class="fine">Dooox AIリソース ｜ 作成日：2026年6月10日　※ 内容は2026年6月時点の情報です</p>
+</footer>
+
+</body>
+</html>

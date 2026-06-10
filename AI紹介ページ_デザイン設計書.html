@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI紹介ページ デザイン設計書（4項目）</title>
+<style>
+  :root{
+    --blue:#343aeb;--blue-light:#5a60ff;--blue-dark:#2127a8;--blue-deep:#1a1f6e;
+    --bg:#ffffff;--bg2:#f5f6fe;--line:#e3e5f7;
+    --ink:#1b1f3b;--sub:#5c6189;--soft:#eef0ff;--accent:#ff7a59;
+    /* 4項目それぞれのテーマ色 */
+    --cA:#343aeb;--cA-bg:#eef0ff;   /* 画面構成＝青 */
+    --cB:#0d9488;--cB-bg:#e6f6f4;   /* ビジュアル＝ティール */
+    --cC:#7c3aed;--cC-bg:#f1ebfe;   /* コンポーネント＝パープル */
+    --cD:#d97706;--cD-bg:#fdf1e1;   /* インタラクション＝アンバー */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg2);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;}
+
+  header{background:linear-gradient(135deg,#1a1f6e 0%,#2127a8 50%,#343aeb 100%);color:#fff;padding:34px 0 30px;}
+  header .in{max-width:1080px;margin:0 auto;padding:0 24px;}
+  header .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px;}
+  header h1{font-size:30px;font-weight:900;line-height:1.25;margin-bottom:8px;}
+  header p{font-size:14px;color:rgba(255,255,255,.9);max-width:780px;}
+
+  .stage{max-width:1080px;margin:0 auto;padding:24px;}
+
+  /* ===== 4項目の概要カード ===== */
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px;}
+  .ov{border-radius:14px;padding:16px 16px;color:#fff;}
+  .ov .n{font-size:12px;font-weight:800;opacity:.85;}
+  .ov h4{font-size:16px;font-weight:900;margin:3px 0 5px;}
+  .ov p{font-size:12px;opacity:.92;line-height:1.5;}
+  .ov.a{background:linear-gradient(135deg,#343aeb,#2127a8);}
+  .ov.b{background:linear-gradient(135deg,#0d9488,#0a7d72);}
+  .ov.c{background:linear-gradient(135deg,#7c3aed,#6324c4);}
+  .ov.d{background:linear-gradient(135deg,#d97706,#b35e02);}
+
+  /* ===== タブ ===== */
+  .tabwrap{margin-top:18px;}
+  .tabwrap > input{position:absolute;opacity:0;pointer-events:none;}
+  .tabbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--bg2);padding:10px 0;}
+  .tabbar label{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px 8px;font-size:14px;font-weight:800;color:var(--sub);cursor:pointer;transition:.15s;line-height:1.3;}
+  .tabbar label .ic{font-size:18px;}
+  .tabbar label:hover{border-color:#c7cbe8;}
+  #tA:checked ~ .tabbar label[for=tA]{background:var(--cA-bg);border-color:var(--cA);color:var(--cA);}
+  #tB:checked ~ .tabbar label[for=tB]{background:var(--cB-bg);border-color:var(--cB);color:var(--cB);}
+  #tC:checked ~ .tabbar label[for=tC]{background:var(--cC-bg);border-color:var(--cC);color:var(--cC);}
+  #tD:checked ~ .tabbar label[for=tD]{background:var(--cD-bg);border-color:var(--cD);color:var(--cD);}
+
+  .panel{display:none;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  #tA:checked ~ .panel.pA{display:block;}
+  #tB:checked ~ .panel.pB{display:block;}
+  #tC:checked ~ .panel.pC{display:block;}
+  #tD:checked ~ .panel.pD{display:block;}
+
+  /* パネル見出し（テーマ色帯） */
+  .phead{border-radius:14px;padding:18px 22px;color:#fff;margin:14px 0 16px;}
+  .phead .lab{font-size:12px;font-weight:800;opacity:.85;}
+  .phead h2{font-size:24px;font-weight:900;line-height:1.2;}
+  .phead p{font-size:13px;opacity:.93;margin-top:4px;}
+  .pA .phead{background:linear-gradient(135deg,#343aeb,#2127a8);}
+  .pB .phead{background:linear-gradient(135deg,#0d9488,#0a7d72);}
+  .pC .phead{background:linear-gradient(135deg,#7c3aed,#6324c4);}
+  .pD .phead{background:linear-gradient(135deg,#d97706,#b35e02);}
+
+  section.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-bottom:16px;box-shadow:0 4px 14px rgba(27,31,59,.04);}
+  h3.sub{font-size:16px;font-weight:800;margin:6px 0 10px;padding-left:11px;border-left:4px solid var(--blue);}
+  .pA h3.sub{border-color:var(--cA);color:var(--cA);}
+  .pB h3.sub{border-color:var(--cB);color:var(--cB);}
+  .pC h3.sub{border-color:var(--cC);color:var(--cC);}
+  .pD h3.sub{border-color:var(--cD);color:var(--cD);}
+  section.card > p{color:var(--sub);font-size:14px;margin:0 0 12px;}
+
+  .table-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line);margin:12px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;min-width:460px;}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  thead th{color:#fff;font-weight:800;white-space:nowrap;}
+  .pA thead th{background:var(--cA);}.pB thead th{background:var(--cB);}
+  .pC thead th{background:var(--cC);}.pD thead th{background:var(--cD);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:nth-child(even){background:var(--bg2);}
+  td:first-child{color:var(--ink);font-weight:600;}
+
+  pre{background:#0f1230;color:#e6e8ff;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.65;margin:12px 0;}
+  pre code{font-family:"SF Mono",Menlo,Consolas,monospace;}
+  .cm{color:#8b90c9;}.vr{color:#9db4ff;}.vl{color:#ffd479;}
+  code:not(pre code){background:var(--soft);color:var(--blue-dark);padding:1px 6px;border-radius:5px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.92em;}
+
+  .ascii{background:#0f1230;color:#c8ccf5;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.5;white-space:pre;margin:12px 0;}
+
+  ul.check{list-style:none;margin:8px 0;}
+  ul.check li{position:relative;padding:6px 0 6px 28px;font-size:14px;border-bottom:1px dashed var(--line);}
+  ul.check li:last-child{border-bottom:none;}
+  ul.check li::before{content:"☐";position:absolute;left:4px;color:var(--blue);font-weight:900;font-size:16px;}
+  ul.check li b{color:var(--blue-dark);}
+
+  blockquote{background:var(--bg2);border-left:4px solid var(--blue);border-radius:8px;padding:13px 17px;font-size:14px;color:var(--ink);margin:12px 0;}
+  .pA blockquote{border-color:var(--cA);background:var(--cA-bg);}
+  .pB blockquote{border-color:var(--cB);background:var(--cB-bg);}
+  .pC blockquote{border-color:var(--cC);background:var(--cC-bg);}
+  .pD blockquote{border-color:var(--cD);background:var(--cD-bg);}
+  blockquote b{color:var(--ink);}
+
+  .swatch{display:inline-block;width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.12);vertical-align:middle;margin-right:6px;}
+
+  .preview{background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:18px;margin:12px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  .preview .lbl{width:100%;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:-4px;}
+  .demo-btn{display:inline-flex;align-items:center;gap:8px;background:var(--cC);color:#fff;font-size:15px;font-weight:800;padding:11px 26px;border-radius:999px;text-decoration:none;cursor:pointer;border:none;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 22px rgba(124,58,237,.28);}
+  .demo-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124,58,237,.4);}
+  .demo-btn.ghost{background:#fff;color:var(--cC);box-shadow:0 8px 22px rgba(0,0,0,.12);}
+  .demo-badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);padding:4px 13px;border-radius:999px;}
+  .demo-pill{display:inline-block;font-size:12px;font-weight:800;color:var(--cC);background:var(--cC-bg);padding:5px 14px;border-radius:999px;}
+
+  .timeline{margin:16px 0 8px;}
+  .timeline .track{position:relative;height:46px;background:linear-gradient(90deg,var(--cD-bg),#fff);border:1px solid var(--line);border-radius:8px;}
+  .timeline .mk{position:absolute;top:-2px;transform:translateX(-50%);text-align:center;font-size:11px;color:var(--cD);font-weight:700;}
+  .timeline .mk::before{content:"";display:block;width:2px;height:46px;background:var(--cD);margin:0 auto 2px;opacity:.55;}
+  .timeline .mk b{display:block;background:var(--cD);color:#fff;border-radius:5px;padding:1px 6px;margin-top:50px;font-size:10px;}
+  .tl-row{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:54px;}
+
+  footer{max-width:1080px;margin:0 auto;padding:14px 24px 40px;color:var(--sub);font-size:12px;}
+  footer a{color:var(--blue);text-decoration:none;}
+
+  @media(max-width:820px){
+    .overview{grid-template-columns:1fr 1fr;}
+    .tabbar{grid-template-columns:1fr 1fr;}
+    .tabbar label{font-size:13px;}
+    header h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="in">
+    <span class="tag">📐 DESIGN SPECIFICATION</span>
+    <h1>AI紹介ページ デザイン設計書</h1>
+    <p>初心者向けAI紹介ページの共通仕様を <b>4つの項目</b> に分けて整理。上のタブで切り替えて、知りたい観点だけを表示できます。</p>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- 4項目の概要 -->
+  <div class="overview">
+    <div class="ov a"><div class="n">① 画面構成</div><h4>ワイヤーフレーム</h4><p>セクションの配置・グリッド・スマホ崩し</p></div>
+    <div class="ov b"><div class="n">② ビジュアル</div><h4>カラー・フォント・余白</h4><p>色トークン／文字サイズ／余白・角丸・影</p></div>
+    <div class="ov c"><div class="n">③ コンポーネント</div><h4>UIパーツ定義</h4><p>ボタン・ナビ・バッジ・カード・表・FAQ</p></div>
+    <div class="ov d"><div class="n">④ インタラクション</div><h4>動作仕様</h4><p>動画の再生・ループ・代替表示・hover</p></div>
+  </div>
+
+  <!-- タブ本体 -->
+  <div class="tabwrap">
+    <input type="radio" name="tab" id="tA" checked>
+    <input type="radio" name="tab" id="tB">
+    <input type="radio" name="tab" id="tC">
+    <input type="radio" name="tab" id="tD">
+
+    <div class="tabbar">
+      <label for="tA"><span class="ic">🗂️</span>① 画面構成</label>
+      <label for="tB"><span class="ic">🎨</span>② ビジュアル</label>
+      <label for="tC"><span class="ic">🧩</span>③ コンポーネント</label>
+      <label for="tD"><span class="ic">⚙️</span>④ インタラクション</label>
+    </div>
+
+    <!-- ========== ① 画面構成 ========== -->
+    <div class="panel pA">
+      <div class="phead"><div class="lab">ITEM ①</div><h2>画面構成（ワイヤーフレーム）</h2><p>どこに何を、どの大きさで置くか。縦9ブロック＋関連2項目の2カラム統合。</p></div>
+
+      <section class="card">
+        <h3 class="sub">A-1. 全体ワイヤーフレーム（PC 1200px）</h3>
+        <div class="ascii">╔══════════════════════════════════════════════╗ 1200px
+║ ①ヒーロー                       背景:青グラデ135° ║
+║  ┌── 左 1.05fr ──┐  gap36  ┌── 右 .95fr ──┐    ║
+║  │ ▣ バッジ       │         │ ╭─ 会話デモ ─╮ │    ║
+║  │ ■ H1 (38px)    │         │ │ ●●● LIVE  │ │    ║
+║  │ ─ サブ文       │         │ │ 吹出①②   │ │    ║
+║  │ ▶ CTAボタン    │         │ │ 吹出③④   │ │    ║
+║  └────────────────┘         │ ╰───────────╯ │    ║
+╠══════════════════════════════════════════════╣
+║ ②数字バンド  [ big+lbl ][ big+lbl ][ big+lbl ]  ║ bg2
+╠══════════════════════════════════════════════╣
+║ ③ .two: [左]とは何か │ [右]できること grid6(6列) ║
+╠══════════════════════════════════════════════╣
+║ ④始め方  [STEP1][STEP2][STEP3]  steps3(3列)     ║
+╠══════════════════════════════════════════════╣
+║ ⑤ .two: [左]比較表 table │ [右]強み diff 2×2    ║
+╠══════════════════════════════════════════════╣
+║ ⑥ .two: [左]料金 plans(3)│ [右]注意 notes3(3)   ║
+╠══════════════════════════════════════════════╣
+║ ⑦FAQ  [Q][Q] / [Q][Q]   faq2(2列・開閉)         ║
+╠══════════════════════════════════════════════╣
+║ ⑧締めCTA   コピー ──────────────▶[ ボタン ]    ║ 青グラデ
+╠══════════════════════════════════════════════╣
+║ ⑨フッター                          中央寄せ      ║ bg2
+╚══════════════════════════════════════════════╝</div>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">A-2. グリッド寸法一覧</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ブロック</th><th>クラス</th><th>カラム構成</th><th>gap</th></tr></thead>
+          <tbody>
+            <tr><td>ヒーロー</td><td>.hero-grid</td><td>1.05fr .95fr</td><td>36px</td></tr>
+            <tr><td>汎用2カラム</td><td>.two</td><td>1fr 1fr</td><td>24px</td></tr>
+            <tr><td>できること</td><td>.grid6</td><td>repeat(6,1fr)</td><td>10px</td></tr>
+            <tr><td>始め方</td><td>.steps3</td><td>repeat(3,1fr)</td><td>12px</td></tr>
+            <tr><td>強み</td><td>.diffgrid</td><td>1fr 1fr（2×2）</td><td>12px</td></tr>
+            <tr><td>料金 / 注意点</td><td>.plans / .notes3</td><td>repeat(3,1fr)</td><td>12px</td></tr>
+            <tr><td>FAQ</td><td>.faq2</td><td>1fr 1fr</td><td>10px</td></tr>
+          </tbody>
+        </table></div>
+        <blockquote>コンテナ最大幅 <b>1200px</b>（左右パディング24px）／ セクション縦余白 <b>26px</b>。</blockquote>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">A-3. スマホ時の崩し（≤900px）</h3>
+        <div class="ascii">┌────────────┐ 1カラム縦積み
+│ ①ヒーロー   │  hero-grid → 1fr（コピー↑/デモ↓）
+│  CTA / デモ │  H1 38→29px
+├────────────┤
+│ ②数字(縦)   │  .two → すべて 1fr
+│ ③とは/できる│  grid6 → 6→3列
+│ ④STEP(縦)   │  steps3 → 1列
+│ ⑤表→強み(縦)│
+│ ⑥料金→注意  │  plans/notes3 → 1列
+│ ⑦FAQ(縦)    │  faq2 → 1列
+│ ⑧締め ⑨footer│
+└────────────┘</div>
+        <blockquote>切替は <code>@media(max-width:900px)</code>。全2カラムを縦積み、できることのみ6→3列で維持。</blockquote>
+      </section>
+    </div>
+
+    <!-- ========== ② ビジュアル ========== -->
+    <div class="panel pB">
+      <div class="phead"><div class="lab">ITEM ②</div><h2>ビジュアルデザイン</h2><p>カラー・フォント・余白の数値定義。色は<code>:root</code>変数で一元管理。</p></div>
+
+      <section class="card">
+        <h3 class="sub">B-1. カラー（全トークン＋使用箇所）</h3>
+        <pre><code><span class="cm">:root{</span>
+  <span class="vr">--blue</span>:<span class="vl">#343aeb</span>; <span class="vr">--blue-light</span>:<span class="vl">#5a60ff</span>; <span class="vr">--blue-dark</span>:<span class="vl">#2127a8</span>; <span class="vr">--blue-deep</span>:<span class="vl">#1a1f6e</span>;
+  <span class="vr">--bg</span>:<span class="vl">#ffffff</span>; <span class="vr">--bg2</span>:<span class="vl">#f5f6fe</span>; <span class="vr">--line</span>:<span class="vl">#e3e5f7</span>;
+  <span class="vr">--ink</span>:<span class="vl">#1b1f3b</span>; <span class="vr">--sub</span>:<span class="vl">#5c6189</span>; <span class="vr">--soft</span>:<span class="vl">#eef0ff</span>; <span class="vr">--accent</span>:<span class="vl">#ff7a59</span>;
+<span class="cm">}</span></code></pre>
+        <div class="table-scroll"><table>
+          <thead><tr><th>変数</th><th>色</th><th>使用箇所</th></tr></thead>
+          <tbody>
+            <tr><td><code>--blue</code></td><td><span class="swatch" style="background:#343aeb"></span>#343aeb</td><td>eyebrow / 数字 / 価格 / hover枠 / 表強調 / ✓</td></tr>
+            <tr><td><code>--blue-dark</code></td><td><span class="swatch" style="background:#2127a8"></span>#2127a8</td><td><b>全H2</b> / 小見出し / strong / FAQ</td></tr>
+            <tr><td><code>--blue-deep</code></td><td><span class="swatch" style="background:#1a1f6e"></span>#1a1f6e</td><td>表ヘッダ / グラデ起点</td></tr>
+            <tr><td><code>--bg / --bg2</code></td><td><span class="swatch" style="background:#fff"></span><span class="swatch" style="background:#f5f6fe"></span></td><td>白背景 / 数字バンド・footer・AI吹出</td></tr>
+            <tr><td><code>--line</code></td><td><span class="swatch" style="background:#e3e5f7"></span>#e3e5f7</td><td>枠線・罫線</td></tr>
+            <tr><td><code>--ink / --sub</code></td><td><span class="swatch" style="background:#1b1f3b"></span><span class="swatch" style="background:#5c6189"></span></td><td>本文 / 補足</td></tr>
+            <tr><td><code>--soft</code></td><td><span class="swatch" style="background:#eef0ff"></span>#eef0ff</td><td>比較表の自社強調列</td></tr>
+            <tr><td><code>--accent</code></td><td><span class="swatch" style="background:#ff7a59"></span>#ff7a59</td><td>人気バッジ / 注意左ライン / LIVE（3箇所限定）</td></tr>
+          </tbody>
+        </table></div>
+        <blockquote>ベースは必ず<b>白</b>。グラデは<b>ヒーローと締めのみ</b>。ブランド替えは<code>--blue</code>系4色を差し替え（例：Claudeコーラル <code>#cc785c</code>）。</blockquote>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">B-2. フォント（全要素）</h3>
+        <p>指定：<code>"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif</code></p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>要素</th><th>サイズ</th><th>太さ</th><th>色</th></tr></thead>
+          <tbody>
+            <tr><td>ヒーロー H1</td><td><b>38px</b></td><td>900</td><td>#fff（.hl=#ffe14d）</td></tr>
+            <tr><td>数字バンド big</td><td><b>25px</b></td><td>900</td><td>#343aeb</td></tr>
+            <tr><td>eyebrow</td><td>12px</td><td>800</td><td>#343aeb（字間.07em）</td></tr>
+            <tr><td><b>セクション H2</b></td><td><b>23px</b></td><td>900</td><td>#2127a8</td></tr>
+            <tr><td>本文（base）</td><td><b>15px</b></td><td>400</td><td>#1b1f3b（行間1.55）</td></tr>
+            <tr><td>カード見出し h4</td><td>14〜15px</td><td>800</td><td>#2127a8</td></tr>
+            <tr><td>カード本文 p</td><td>11〜12px</td><td>400</td><td>#5c6189</td></tr>
+            <tr><td>表 本文 / ヘッダ</td><td>13px（自社15px）</td><td>400 / 800</td><td>#5c6189 / #fff</td></tr>
+            <tr><td>plan 価格</td><td><b>26px</b></td><td>900</td><td>#343aeb</td></tr>
+            <tr><td>吹き出し / 話者</td><td>13px / 10px</td><td>400 / 800</td><td>#1b1f3b</td></tr>
+            <tr><td>フッター / fine</td><td>12px / 11px</td><td>400</td><td>#5c6189</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">B-3. 余白・角丸・影</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>種別</th><th>要素</th><th>値</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="3">padding</td><td>section / .wrap</td><td>26px 0 / 0 24px</td></tr>
+            <tr><td>ヒーロー / 締めCTA</td><td>34px0 36px / 22px32px</td></tr>
+            <tr><td>feature / step / plan</td><td>14px10px / 15px / 17px16px</td></tr>
+            <tr><td rowspan="3">radius</td><td>ボタン・バッジ</td><td>999px（丸）</td></tr>
+            <tr><td>カード / 表 / plan</td><td>12px / 12px / 14px</td></tr>
+            <tr><td>デモ窓・締め帯 / 吹出</td><td>16px / 12px（尾4px）</td></tr>
+            <tr><td rowspan="3">shadow</td><td>CTAボタン</td><td>0 8px22px rgba(0,0,0,.22)</td></tr>
+            <tr><td>デモ窓</td><td>0 20px44px rgba(13,16,60,.32)</td></tr>
+            <tr><td>カードhover / 人気プラン</td><td>rgba(52,58,235,.1) / .18</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <!-- ========== ③ コンポーネント ========== -->
+    <div class="panel pC">
+      <div class="phead"><div class="lab">ITEM ③</div><h2>コンポーネント定義（UIパーツ）</h2><p>再利用する部品の仕様と状態。実物プレビューつき。</p></div>
+
+      <section class="card">
+        <h3 class="sub">C-1. ボタン / CTA</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>種類</th><th>背景</th><th>文字</th><th>形状・用途</th></tr></thead>
+          <tbody>
+            <tr><td>プライマリ（白丸）</td><td>#fff</td><td>濃色 / 800</td><td>radius999・padding11/26 ／ 濃色背景上</td></tr>
+            <tr><td>ソリッド（色丸）</td><td>ブランド色</td><td>#fff</td><td>同上 ／ 白背景上</td></tr>
+          </tbody>
+        </table></div>
+        <blockquote><b>状態：</b>default → <b>hover</b> <code>translateY(-2px)</code>＋影濃く（.2s）。文頭<code>▶</code>・文末<code>→</code>で誘導性を付与。</blockquote>
+        <div class="preview"><span class="lbl">▼ プレビュー（ホバーで浮きます）</span>
+          <a class="demo-btn">▶ さっそく始め方を見る</a>
+          <a class="demo-btn ghost">使ってみる →</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">C-2. ナビゲーション / 目次</h3>
+        <blockquote>紹介ページ本体は<b>1ページ完結で固定ナビなし</b>。回遊はヒーローCTA（<code>#start</code>アンカー）と末尾CTAで担う。長文ドキュメントでは<b>タブ／sticky目次</b>を使い、現在地を色で示す（本書のタブが実例）。</blockquote>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">C-3. バッジ・ラベル</h3>
+        <div class="preview"><span class="lbl">▼ プレビュー</span>
+          <span class="demo-badge">いちばん人気</span>
+          <span class="demo-badge">● LIVE DEMO</span>
+          <span class="demo-pill">EYEBROW LABEL</span>
+        </div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>パーツ</th><th>仕様</th></tr></thead>
+          <tbody>
+            <tr><td>人気バッジ</td><td>#ff7a59 / 白800 / 12px / プラン上辺中央</td></tr>
+            <tr><td>LIVEバッジ</td><td>#ff7a59 / 白800 / 11px / デモ窓右端</td></tr>
+            <tr><td>eyebrow</td><td>#343aeb / 800 / 12px / 英大文字＋字間</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">C-4. カード類</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>カード</th><th>構成</th><th>hover</th></tr></thead>
+          <tbody>
+            <tr><td>feature</td><td>絵文字32px＋h4＋一言（中央）</td><td>浮き＋枠色＋影</td></tr>
+            <tr><td>step</td><td>丸番号34px(グラデ)＋見出し＋説明</td><td>なし</td></tr>
+            <tr><td>diff（強み）</td><td>大絵文字＋h4＋一言</td><td>浮き＋枠色＋影</td></tr>
+            <tr><td>plan</td><td>名称＋価格＋✓＋人気バッジ</td><td>なし</td></tr>
+            <tr><td>note（注意）</td><td>左ライン#ff7a59＋番号strong＋本文</td><td>なし</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">C-5. 比較表 / C-6. アコーディオン</h3>
+        <blockquote><b>比較表：</b>自社列を最左＋<code>#eef0ff</code>背景＋ヘッダ濃色で強調。行＝会社/特徴/向く人/無料/得意分野。<code>min-width</code>超で横スクロール。</blockquote>
+        <blockquote><b>FAQ：</b>ネイティブ <code>&lt;details&gt;/&lt;summary&gt;</code>（JS不要）。右端に <code>＋</code>（閉）/<code>－</code>（開）を<code>::after</code>で描画。2カラム。</blockquote>
+      </section>
+    </div>
+
+    <!-- ========== ④ インタラクション ========== -->
+    <div class="panel pD">
+      <div class="phead"><div class="lab">ITEM ④</div><h2>インタラクション・動作仕様</h2><p>会話デモ動画の再生タイミング・ループ・代替表示と、その他の動き。</p></div>
+
+      <section class="card">
+        <h3 class="sub">D-1. 会話デモ動画 — 再生タイミング</h3>
+        <p>動画ファイルを使わず、4吹き出しをCSS <code>@keyframes</code> で時間差表示する擬似動画。1周<b>13秒</b>。</p>
+        <div class="timeline">
+          <div class="track">
+            <div class="mk" style="left:7%">0.9s<b>吹出①</b></div>
+            <div class="mk" style="left:25%">3.3s<b>吹出②</b></div>
+            <div class="mk" style="left:51%">6.6s<b>吹出③</b></div>
+            <div class="mk" style="left:71%">9.2s<b>吹出④</b></div>
+            <div class="mk" style="left:95%">12.6s<b>消去</b></div>
+          </div>
+          <div class="tl-row"><span>0s 開始</span><span>13s ループ先頭へ ⟲</span></div>
+        </div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>吹き出し</th><th>話者</th><th>keyframes(%)</th><th>出現(秒)</th></tr></thead>
+          <tbody>
+            <tr><td>① b1</td><td>あなた</td><td>0,3%隠→7%表示→93%保持→97%消</td><td>約0.9s</td></tr>
+            <tr><td>② b2</td><td>AI</td><td>0,20%隠→25%表示</td><td>約3.3s</td></tr>
+            <tr><td>③ b3</td><td>あなた</td><td>0,46%隠→51%表示</td><td>約6.6s</td></tr>
+            <tr><td>④ b4</td><td>AI</td><td>0,66%隠→71%表示</td><td>約9.2s</td></tr>
+          </tbody>
+        </table></div>
+        <pre><code>.b1{animation:b1 13s infinite;} <span class="cm">/* b2/b3/b4 も同様 */</span>
+<span class="cm">@keyframes</span> b1{
+  0%,3%   {opacity:0; transform:translateY(7px);}  <span class="cm">/* 待機 */</span>
+  7%,93%  {opacity:1; transform:none;}              <span class="cm">/* 出現→保持 */</span>
+  97%,100%{opacity:0;}                               <span class="cm">/* 消去 */</span>
+}</code></pre>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">D-2. ループ仕様</h3>
+        <blockquote>
+          ・<code>animation-iteration-count: infinite</code> で<b>永久ループ</b>（再生ボタン不要）<br>
+          ・全吹き出しは<b>93%まで保持→93〜97%で一斉フェード</b>→100%で先頭へ<br>
+          ・<code>translateY(7px)→0</code>の微小スライドで「ふわっと出る」質感<br>
+          ・速度は<code>13s</code>の数値1つで全体調整可能（%は相対管理）
+        </blockquote>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">D-3. 代替表示（アクセシビリティ）</h3>
+        <blockquote>OS設定「視差効果を減らす」が有効なユーザーには、アニメを止め<b>4吹き出しを静止表示</b>。動きが苦手な人にも内容が必ず伝わる。</blockquote>
+        <pre><code><span class="cm">@media</span>(prefers-reduced-motion: reduce){
+  .bubble{ opacity:1 !important; animation:none !important; }
+}</code></pre>
+      </section>
+
+      <section class="card">
+        <h3 class="sub">D-4. その他の動作（hover / 開閉 / スクロール）</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>対象</th><th>トリガー</th><th>挙動</th></tr></thead>
+          <tbody>
+            <tr><td>CTAボタン</td><td>hover</td><td>translateY(-2px)＋影濃く（.2s）</td></tr>
+            <tr><td>feature / diff</td><td>hover</td><td>浮き＋枠色＋影（.2s）</td></tr>
+            <tr><td>FAQ</td><td>click</td><td>&lt;details&gt;開閉。＋⇄－</td></tr>
+            <tr><td>ページ内リンク</td><td>click</td><td><code>scroll-behavior:smooth</code></td></tr>
+            <tr><td>比較表</td><td>狭幅</td><td>横スクロール</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+  </div><!-- /tabwrap -->
+
+  <!-- 付録（常時表示） -->
+  <section class="card" style="margin-top:18px;">
+    <h3 class="sub" style="border-color:#9aa0c9;color:var(--sub);">付録：新規ページ作成チェックリスト</h3>
+    <ul class="check">
+      <li><b>カラー</b>：<code>:root</code> の --blue系4色＋--soft/--bg2</li>
+      <li><b>タイトル/メタ</b>・<b>会話デモ</b>（得意なことのシナリオ）</li>
+      <li><b>数字バンド</b>・<b>とは/できること</b>・<b>始め方/強み</b></li>
+      <li><b>比較表</b>（自社列強調）・<b>料金</b>（概算は「約」）・<b>FAQ</b></li>
+      <li><b>締めCTA / フッター</b>（公式URL・作成日・注記）</li>
+    </ul>
+    <blockquote style="border-color:#9aa0c9;background:var(--bg2);">料金は概算＋「※最新は公式で確認」、比較は「だいたいの傾向」と明記。正確なスペックは <code>01_LLMモデル/</code> の各MDを参照。単一HTML・外部依存なし・CSSのみで実装。</blockquote>
+  </section>
+
+</div>
+
+<footer>
+  作成: Dooox AIリソース ｜ ナレッジキュレーション　/　関連: <a href="ChatGPT_紹介ページ.html">ChatGPT_紹介ページ.html</a> ・ <a href="Claude_紹介ページ.html">Claude_紹介ページ.html</a>
+</footer>
+
+</body>
+</html>

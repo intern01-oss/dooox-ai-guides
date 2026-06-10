@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatGPTって何？ はじめての人のためのやさしいガイド</title>
+<style>
+  :root{
+    --blue:#343aeb;        /* ベースアクセント */
+    --blue-light:#5a60ff;
+    --blue-dark:#2127a8;
+    --blue-deep:#1a1f6e;
+    --bg:#ffffff;          /* ベース＝白 */
+    --bg2:#f5f6fe;         /* うすい青みグレー */
+    --line:#e3e5f7;
+    --ink:#1b1f3b;         /* 本文（濃紺） */
+    --sub:#5c6189;         /* 補足テキスト */
+    --soft:#eef0ff;        /* 青のうすい面 */
+    --accent:#ff7a59;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px;}
+  strong{color:var(--blue-dark);}
+
+  /* ===== ヒーロー ===== */
+  header.hero{position:relative;background:linear-gradient(135deg,#1a1f6e 0%,#2127a8 50%,#343aeb 100%);overflow:hidden;padding:46px 0 50px;}
+  header.hero::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:rgba(255,255,255,.07);top:-240px;right:-140px;}
+  header.hero::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(90,96,255,.25);bottom:-180px;left:-60px;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;position:relative;z-index:1;}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:14px;color:#fff;}
+  .hero h1{font-size:44px;line-height:1.22;margin-bottom:14px;font-weight:900;letter-spacing:-.01em;color:#fff;}
+  .hero h1 .hl{color:#ffe14d;}
+  .hero .sub{font-size:17px;color:rgba(255,255,255,.92);margin-bottom:20px;font-weight:500;}
+  .cta{display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--blue-dark);font-size:16px;font-weight:800;padding:13px 30px;border-radius:999px;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .2s;}
+  .cta:hover{transform:translateY(-3px);}
+
+  /* ===== チャット動画（ループ再生デモ） ===== */
+  .demo{background:#fff;border:1px solid rgba(255,255,255,.5);border-radius:18px;padding:16px;box-shadow:0 24px 50px rgba(13,16,60,.35);}
+  .demo .bar{display:flex;align-items:center;gap:7px;padding:0 4px 11px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+  .demo .dot{width:10px;height:10px;border-radius:50%;}
+  .demo .dot.r{background:#ff5f57;}.demo .dot.y{background:#febc2e;}.demo .dot.g{background:#28c840;}
+  .demo .ctitle{margin-left:6px;font-size:12px;color:var(--sub);font-weight:700;flex:1;}
+  .demo .live{font-size:11px;font-weight:800;color:#fff;background:var(--accent);padding:2px 9px;border-radius:999px;letter-spacing:.05em;}
+  .stage{min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;}
+  .bubble{padding:11px 15px;border-radius:14px;margin-bottom:9px;font-size:14px;max-width:88%;line-height:1.55;opacity:0;}
+  .bubble.me{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px;}
+  .bubble.ai{background:var(--bg2);color:var(--ink);border-bottom-left-radius:4px;}
+  .bubble .who{display:block;font-size:11px;font-weight:800;margin-bottom:2px;opacity:.85;}
+  .bubble.ai .who{color:var(--blue-dark);opacity:1;}
+  .b1{animation:b1 13s infinite;}
+  .b2{animation:b2 13s infinite;}
+  .b3{animation:b3 13s infinite;}
+  .b4{animation:b4 13s infinite;}
+  @keyframes b1{0%,3%{opacity:0;transform:translateY(8px);}7%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b2{0%,20%{opacity:0;transform:translateY(8px);}25%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b3{0%,46%{opacity:0;transform:translateY(8px);}51%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @keyframes b4{0%,66%{opacity:0;transform:translateY(8px);}71%,93%{opacity:1;transform:none;}97%,100%{opacity:0;}}
+  @media(prefers-reduced-motion:reduce){.bubble{opacity:1!important;animation:none!important;}}
+
+  /* ===== 数字バンド ===== */
+  .stats{background:var(--bg2);border-bottom:1px solid var(--line);display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:18px 26px;}
+  .stat{flex:1 1 200px;max-width:300px;text-align:center;}
+  .stat .big{font-size:30px;font-weight:900;color:var(--blue);line-height:1.1;}
+  .stat .lbl{font-size:14px;color:var(--sub);font-weight:600;}
+
+  /* ===== セクション ===== */
+  section{padding:34px 0;}
+  .head{margin-bottom:18px;}
+  .eyebrow{display:inline-block;color:var(--blue);font-weight:800;font-size:13px;letter-spacing:.08em;}
+  section h2{font-size:27px;font-weight:900;line-height:1.25;color:var(--blue-dark);}
+  section h2 .note{font-size:15px;color:var(--sub);font-weight:600;margin-left:9px;}
+
+  /* できること */
+  .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+  .feature{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 12px;text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s;}
+  .feature:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 12px 24px rgba(52,58,235,.12);}
+  .feature .ico{font-size:32px;display:block;margin-bottom:6px;}
+  .feature h4{font-size:15px;margin-bottom:3px;font-weight:800;color:var(--blue-dark);}
+  .feature p{font-size:12px;color:var(--sub);line-height:1.45;}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;}
+
+  /* ステップ */
+  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;}
+  .step .num{height:38px;width:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;}
+  .step h4{font-size:16px;margin-bottom:4px;font-weight:800;color:var(--blue-dark);}
+  .step p{font-size:13px;color:var(--sub);line-height:1.5;}
+
+  /* 強み */
+  .diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .diff{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;transition:transform .2s,border-color .2s,box-shadow .2s;}
+  .diff:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 12px 24px rgba(52,58,235,.1);}
+  .diff .mark{font-size:32px;flex:0 0 auto;line-height:1;}
+  .diff h4{font-size:17px;margin-bottom:3px;font-weight:800;color:var(--blue-dark);}
+  .diff p{font-size:13px;color:var(--sub);line-height:1.5;}
+
+  /* 比較表 */
+  .table-scroll{overflow-x:auto;border-radius:14px;box-shadow:0 8px 22px rgba(27,31,59,.07);}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px;min-width:680px;}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;color:var(--sub);}
+  thead th{background:var(--blue-deep);color:#fff;font-weight:800;font-size:14px;}
+  thead th.chatgpt{background:var(--blue);font-size:16px;}
+  tbody tr:last-child td{border-bottom:none;}
+  .col-chatgpt{background:var(--soft);color:var(--ink);font-weight:700;}
+  td strong{color:var(--ink);}
+
+  /* 料金 */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;text-align:center;}
+  .plan.highlight{border:2px solid var(--blue);position:relative;box-shadow:0 14px 30px rgba(52,58,235,.18);}
+  .plan.highlight::before{content:"いちばん人気";position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:12px;font-weight:800;padding:4px 15px;border-radius:999px;white-space:nowrap;}
+  .plan .name{font-size:16px;font-weight:800;margin-bottom:3px;color:var(--blue-dark);}
+  .plan .price{font-size:30px;font-weight:900;color:var(--blue);line-height:1.1;}
+  .plan .price span{font-size:13px;color:var(--sub);font-weight:500;}
+  .plan ul{list-style:none;text-align:left;margin-top:12px;font-size:13px;color:var(--sub);}
+  .plan ul li{padding:4px 0 4px 22px;position:relative;}
+  .plan ul li::before{content:"✓";position:absolute;left:0;color:var(--blue);font-weight:900;}
+
+  /* 注意点 */
+  .notes3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .note-card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px;color:var(--sub);font-size:13px;line-height:1.55;}
+  .note-card strong{color:var(--ink);font-size:15px;display:block;margin-bottom:3px;}
+
+  /* FAQ */
+  .faq2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 20px;}
+  details summary{cursor:pointer;font-weight:800;font-size:15px;padding:13px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--blue-dark);}
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:"＋";color:var(--blue);font-size:20px;font-weight:400;}
+  details[open] summary::after{content:"－";}
+  details p{font-size:13px;color:var(--sub);padding:0 0 14px;line-height:1.55;}
+
+  /* 締め */
+  .final{background:linear-gradient(135deg,#2127a8,#343aeb);border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:22px;padding:28px 38px;margin:18px 0;flex-wrap:wrap;}
+  .final h2{color:#fff;font-size:23px;margin-bottom:3px;}
+  .final p{font-size:15px;color:rgba(255,255,255,.92);}
+
+  footer{background:var(--bg2);color:var(--sub);text-align:center;padding:24px 22px;font-size:13px;border-top:1px solid var(--line);}
+  .fine{font-size:12px;color:var(--sub);margin-top:8px;}
+
+  @media(max-width:900px){
+    .hero-grid,.two{grid-template-columns:1fr;gap:24px;}
+    .grid6{grid-template-columns:repeat(3,1fr);}
+    .steps3,.notes3{grid-template-columns:1fr;}
+    .diffgrid,.faq2,.plans{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+    section h2{font-size:23px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ヒーロー＋動画 ===== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">🔰 はじめての人のための、やさしい入門ガイド</span>
+        <h1>「<span class="hl">なんでも聞ける</span>」<br>って、こういうこと。</h1>
+        <p class="sub">ChatGPTは、文章で話しかけるだけで人間みたいに答えてくれるAI。世界でいちばん使われている"賢い相棒"を、専門用語ぬきで紹介します。</p>
+        <a class="cta" href="#start">▶ さっそく始め方を見る</a>
+      </div>
+      <!-- 自動で会話が進むループ再生デモ -->
+      <div class="demo">
+        <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ctitle">ChatGPT</span><span class="live">● LIVE DEMO</span></div>
+        <div class="stage">
+          <div class="bubble me b1"><span class="who">あなた</span>納期遅れのお詫びメールを丁寧に書いて。</div>
+          <div class="bubble ai b2"><span class="who">🤖 ChatGPT</span>承知しました。件名「納品遅延のお詫び」、本文は「平素より大変お世話になっております…」と続けますね。</div>
+          <div class="bubble me b3"><span class="who">あなた</span>もう少し短く、お詫びの気持ちを強めに。</div>
+          <div class="bubble ai b4"><span class="who">🤖 ChatGPT</span>かしこまりました。謝意を前面に出した簡潔な文面に整えました 👇</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 数字バンド ===== -->
+<div class="stats">
+  <div class="stat"><div class="big">世界No.1</div><div class="lbl">いちばん使われているAIチャット</div></div>
+  <div class="stat"><div class="big">¥0〜</div><div class="lbl">無料でいますぐ始められる</div></div>
+  <div class="stat"><div class="big">1つで何でも</div><div class="lbl">文章・要約・翻訳・画像まで</div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== とは＋できること ===== -->
+  <section>
+    <div class="two">
+      <div>
+        <div class="head"><span class="eyebrow">WHAT IS IT</span><h2>ChatGPTって何？</h2></div>
+        <p style="font-size:15px;color:var(--sub);line-height:1.75;">
+          ひとことで言うと <strong>「文章で質問すると、人間みたいに答えてくれるAIチャット」</strong>。OpenAIが作った、世界でいちばん使われているAIサービスです。<br><br>
+          調べるだけでなく <strong>文章を書く・要約する・アイデアを出す・相談に乗る</strong> まで対応。操作はLINEのように話しかけるだけで、会話を覚えてくれるので「もっと短く」と続けて頼めます。
+        </p>
+      </div>
+      <div>
+        <div class="head"><span class="eyebrow">WHAT YOU CAN DO</span><h2>できること</h2></div>
+        <div class="grid6">
+          <div class="feature"><span class="ico">✉️</span><h4>文章作成</h4><p>メール・報告</p></div>
+          <div class="feature"><span class="ico">📄</span><h4>要約</h4><p>長文を短く</p></div>
+          <div class="feature"><span class="ico">💡</span><h4>アイデア</h4><p>企画・コピー</p></div>
+          <div class="feature"><span class="ico">🌐</span><h4>翻訳</h4><p>英語チェック</p></div>
+          <div class="feature"><span class="ico">📊</span><h4>整理</h4><p>表・手順化</p></div>
+          <div class="feature"><span class="ico">🖼️</span><h4>画像理解</h4><p>写真を質問</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 始め方 ===== -->
+  <section id="start">
+    <div class="head"><span class="eyebrow">HOW TO START</span><h2>3ステップで始められる<span class="note">登録は数分、無料です</span></h2></div>
+    <div class="steps3">
+      <div class="step"><div class="num">1</div><h4>サイトかアプリを開く</h4><p>「ChatGPT」で検索 → chatgpt.com かスマホアプリへ。メールかGoogleで登録。</p></div>
+      <div class="step"><div class="num">2</div><h4>入力欄に話しかける</h4><p>「お知らせを作って」「3行に要約して」など、普段の言葉でお願いするだけ。</p></div>
+      <div class="step"><div class="num">3</div><h4>返事を見て追加で頼む</h4><p>「もっとやさしく」「箇条書きで」と続けると、どんどん理想に近づきます。</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 比較＋強み ===== -->
+  <section>
+    <div class="head"><span class="eyebrow">COMPARISON & STRENGTH</span><h2>他のAIとの違い・ChatGPTの強み</h2></div>
+    <div class="two">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>　</th><th class="chatgpt">ChatGPT 🥇</th><th>Claude</th><th>Gemini</th><th>Grok</th></tr></thead>
+          <tbody>
+            <tr><td><strong>会社</strong></td><td class="col-chatgpt">OpenAI</td><td>Anthropic</td><td>Google</td><td>xAI</td></tr>
+            <tr><td><strong>特徴</strong></td><td class="col-chatgpt">万能・<br>いちばん有名</td><td>長文・<br>丁寧な作業</td><td>Google<br>連携◎</td><td>Xの<br>最新情報</td></tr>
+            <tr><td><strong>向く人</strong></td><td class="col-chatgpt">まず試す<br>ならコレ</td><td>資料を<br>書く人</td><td>Google<br>愛用者</td><td>話題を<br>追う人</td></tr>
+            <tr><td><strong>無料</strong></td><td class="col-chatgpt">○</td><td>○</td><td>○</td><td>○</td></tr>
+            <tr><td><strong>画像生成</strong></td><td class="col-chatgpt">○ 得意</td><td>△</td><td>○</td><td>○</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">※ 各AIは頻繁に進化。だいたいの傾向です（2026年6月時点）。</p>
+      </div>
+      <div class="diffgrid">
+        <div class="diff"><span class="mark">🥇</span><div><h4>世界No.1の利用者数</h4><p>使い方の情報が豊富で、初心者でも調べやすい。</p></div></div>
+        <div class="diff"><span class="mark">🧰</span><div><h4>1つで何でも万能</h4><p>文章・翻訳・画像生成まで幅広く対応。</p></div></div>
+        <div class="diff"><span class="mark">🔊</span><div><h4>声でも会話できる</h4><p>アプリなら話しかけて音声で返事をもらえる。</p></div></div>
+        <div class="diff"><span class="mark">🧩</span><div><h4>機能が1か所に</h4><p>検索・ファイル・画像生成をまとめて使える。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 料金＋注意点 ===== -->
+  <section>
+    <div class="two">
+      <div>
+        <div class="head"><span class="eyebrow">PRICING</span><h2>料金プラン</h2></div>
+        <div class="plans">
+          <div class="plan"><div class="name">Free</div><div class="price">¥0<span>/月</span></div><ul><li>基本会話OK</li><li>試すのに十分</li></ul></div>
+          <div class="plan highlight"><div class="name">Plus</div><div class="price">約¥3,000<span>/月</span></div><ul><li>最新モデル</li><li>画像・音声</li><li>優先利用</li></ul></div>
+          <div class="plan"><div class="name">Pro/Team</div><div class="price">¥¥¥<span>/月</span></div><ul><li>法人向け</li><li>上限大幅UP</li></ul></div>
+        </div>
+        <p class="fine">※ 料金は改定あり。最新は公式サイトで確認を。</p>
+      </div>
+      <div>
+        <div class="head"><span class="eyebrow">CAUTION</span><h2>使うときの注意点</h2></div>
+        <div class="notes3">
+          <div class="note-card"><strong>① 間違いもある</strong>事実を間違えること（ハルシネーション）も。大事な情報は自分でも確認を。</div>
+          <div class="note-card"><strong>② 機密は入力しない</strong>パスワードや顧客情報、社外秘の資料は避けるのが安全。</div>
+          <div class="note-card"><strong>③ 最終判断は人間</strong>あくまで下書き・相談相手。自分の言葉で仕上げる意識を。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section>
+    <div class="head"><span class="eyebrow">FAQ</span><h2>よくある質問</h2></div>
+    <div class="faq2">
+      <details><summary>無料でも使えますか？</summary><p>はい。無料プランでも基本的な会話やお願いはできます。まず無料で試して、必要なら有料を検討するのがおすすめです。</p></details>
+      <details><summary>スマホでも使えますか？</summary><p>使えます。iPhone・Android向け公式アプリがあり、声で話しかけることも。PCのブラウザからも利用可能です。</p></details>
+      <details><summary>英語ができないと無理？</summary><p>いいえ。日本語でそのまま話しかけてOK。むしろ翻訳や英文チェックを手伝ってもらう使い方が便利です。</p></details>
+      <details><summary>ChatGPTとClaude、どっち？</summary><p>迷ったらまずChatGPT。情報が多く万能だからです。長文作成重視ならClaudeも好相性。両方無料で試すのが一番です。</p></details>
+    </div>
+  </section>
+
+  <!-- ===== 締め ===== -->
+  <div class="final">
+    <div>
+      <h2>まずは「話しかけて」みよう。</h2>
+      <p>登録は数分、料金は¥0から。気軽に一言聞いてみるのがいちばんの近道です。</p>
+    </div>
+    <a class="cta" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPTを使ってみる →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>🔰 はじめての人のための ChatGPT 紹介ページ</p>
+  <p class="fine">Dooox AIリソース ｜ 作成日：2026年6月10日　※ 内容は2026年6月時点の情報です</p>
+</footer>
+
+</body>
+</html>
